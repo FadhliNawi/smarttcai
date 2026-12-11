@@ -14,18 +14,58 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // The SmartTCAi web app (Apps Script link ending in /exec)
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbxgtVgRdljUIF01ReHtQnXX8vvjNgeJVE5sELFSRRaBImFOwAO_QZMpz8nP64wMUwTqmw/exec';
+
+    // Opened from the home screen icon: go straight to the app.
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (standalone || /[?&]go\b/.test(location.search)) location.replace(APP_URL);
+  </script>
   <style>
-    html, body { margin: 0; height: 100%; background: #3B0D16; }
-    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); box-sizing: border-box; }
-    iframe { display: block; width: 100%; height: 100%; border: 0; background: #3B0D16; }
-    .wait { position: fixed; inset: 0; display: grid; place-items: center; color: #F1D3D6; font: 600 15px system-ui, sans-serif; pointer-events: none; }
-    .wait img { width: 72px; height: 72px; display: block; margin: 0 auto 14px; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #3B0D16; }
+    body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2A1A1D; display: grid; place-items: center; min-height: 100vh; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 380px; background: #fff; border-radius: 18px; padding: 26px 22px; box-shadow: 0 14px 40px rgba(0,0,0,.3); }
+    .logo { width: 64px; height: 64px; display: block; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { margin: 2px 0 18px; color: #6E5A5E; font-size: .9rem; }
+    .open { display: block; width: 100%; text-align: center; background: #B4232C; color: #fff; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 12px; font-size: 1rem; }
+    .open:active { background: #8E1A22; }
+    h2 { font-size: .95rem; margin: 22px 0 8px; }
+    ol { margin: 0; padding-left: 20px; color: #4A3A3D; font-size: .88rem; }
+    li { margin-bottom: 6px; }
+    .tip { display: none; }
+    .ios .tip-ios, .android .tip-android, .desktop .tip-desktop { display: block; }
   </style>
 </head>
 <body>
-  <div class="wait" id="wait"><div><img src="icon.svg" alt="">Opening SmartTCAi…</div></div>
-  <!-- Paste your Apps Script web app link (ends with /exec) into src below -->
-  <iframe id="app" title="SmartTCAi" src="https://script.google.com/macros/s/AKfycbxgtVgRdljUIF01ReHtQnXX8vvjNgeJVE5sELFSRRaBImFOwAO_QZMpz8nP64wMUwTqmw/exec" allow="clipboard-write"
-          onload="document.getElementById('wait').remove()"></iframe>
+  <main class="card" id="card">
+    <img class="logo" src="icon.svg" alt="">
+    <h1>SmartTCAi</h1>
+    <p class="sub">Reactive Clinic, Pusat Darah Wilayah Utara</p>
+    <a class="open" id="openBtn" href="#">Open SmartTCAi</a>
+
+    <h2>Add it to your home screen</h2>
+    <ol class="tip tip-ios">
+      <li>Tap the Share button in Safari.</li>
+      <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open SmartTCAi from the new icon from now on.</li>
+    </ol>
+    <ol class="tip tip-android">
+      <li>Tap the ⋮ menu in Chrome.</li>
+      <li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li>
+      <li>Open SmartTCAi from the new icon from now on.</li>
+    </ol>
+    <ol class="tip tip-desktop">
+      <li>In Chrome, open the ⋮ menu, then <b>Cast, save and share</b>, then <b>Install page as app</b>.</li>
+      <li>In Edge, open the ⋯ menu, then <b>Apps</b>, then <b>Install this site as an app</b>.</li>
+    </ol>
+  </main>
+  <script>
+    document.getElementById('openBtn').href = APP_URL;
+    var ua = navigator.userAgent;
+    document.body.className = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document) ? 'ios' : (/Android/.test(ua) ? 'android' : 'desktop');
+  </script>
 </body>
 </html>
