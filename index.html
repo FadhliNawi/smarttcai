@@ -931,7 +931,7 @@
 
   let range = 'all';
   function setRange(r) { range = r; renderList(); }
-  const weekStart = ds => { const d = parseYmd(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+  const weekStart = ds => { const d = parseYmd(ds); d.setDate(d.getDate() - d.getDay()); return ymd(d); };
   const shortDate = ds => { const d = parseYmd(ds); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 
   function switchTab(v) {
@@ -953,7 +953,7 @@
     const up = data.filter(r => r.ymd >= today), hist = data.filter(r => r.ymd < today);
     $('nUpcoming').textContent = up.length; $('nHistory').textContent = hist.length;
 
-    // Week boundaries (weeks run Monday to Sunday)
+    // Week boundaries (weeks run Sunday to Saturday)
     const wk0 = weekStart(today), wk1 = addDays(wk0, 7), wk2 = addDays(wk0, 14);
     const inRange = {
       today: r => r.ymd === today,
