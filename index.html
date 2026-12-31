@@ -169,7 +169,16 @@
     .reg thead th { position: sticky; top: 0; z-index: 2; background: #FAFAFB; font-size: .72rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); }
     .reg tr.group th { background: #fff; padding-top: 14px; font-size: .82rem; color: var(--ink); font-weight: 800; border-bottom: 1px solid var(--line); }
     .reg tr.group .n { color: var(--muted); font-weight: 500; margin-left: 8px; }
-    .reg tr.group .today { color: var(--accent); margin-left: 8px; font-weight: 700; }
+    .reg tr.group .today { color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; margin-left: 8px; font-size: .7rem; font-weight: 700; }
+    .reg tr.group .soon { color: var(--accent); margin-left: 8px; font-weight: 700; font-size: .78rem; }
+    .reg tr.group.istoday th { background: var(--accent-soft); border-bottom-color: var(--accent); }
+    .reg tr.week th { background: #3B0D16; color: #fff; padding: 8px 14px; font-size: .74rem; font-weight: 700; text-align: left; }
+    .reg tr.week th span { color: #E7B9BE; font-weight: 500; margin-left: 8px; }
+    .col, .list-panel { min-width: 0; }
+    .rangebar { max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: #FBF8F8; }
+    .rangebar button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+    .rangebar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .rangebar .n { margin-left: 6px; font-weight: 600; opacity: .85; }
     .reg tbody tr.rec td:first-child { border-left: 4px solid var(--c); }
     .reg tbody tr.rec:hover td { background: #FBFBFC; }
     .reg td.t { font-weight: 800; color: var(--ink); white-space: nowrap; }
@@ -275,6 +284,8 @@
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
       .input, select.input, .mini, input[type="search"] { font-size: 16px; }
       .topbar { position: sticky; top: 0; z-index: 1000; padding: 8px 12px 6px; gap: 8px 10px; grid-template-columns: minmax(0, 1fr) auto; }
+      .brand { min-width: 0; }
+      .brand > div:last-child { min-width: 0; }
       .brand-mark { width: 34px; height: 34px; }
       .brand h1 { font-size: .95rem; }
       .brand small { font-size: .66rem; }
@@ -307,7 +318,10 @@
       /* each donor becomes a full-width card */
       .reg thead { display: none; }
       .reg, .reg tbody { display: block; }
-      .reg tr.group { display: block; }
+      .reg tr.group, .reg tr.week { display: block; }
+      .reg tr.week th { display: block; padding: 8px 12px; }
+      .rangebar { padding: 8px 12px; flex-wrap: nowrap; overflow-x: auto; }
+      .rangebar button { white-space: nowrap; flex: none; padding: 8px 13px; }
       .reg tr.group th { display: block; padding: 12px 12px 8px; background: #F8F5F6; }
       .reg tr.rec { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "t ty . acts" "id id id id" "nm nm nm nm" "ph ph ic ic" "st st st st"; align-items: center; column-gap: 8px; border-bottom: 1px solid var(--line); border-left: 4px solid var(--c); padding: 10px 12px 12px; }
       .reg tbody tr.rec td:first-child { border-left: 0; }
@@ -323,8 +337,8 @@
       .reg td.stc { grid-area: st; margin-top: 10px; }
       .reg td.stc:empty { display: none; }
       .tel { color: #2563A8; font-weight: 700; }
-      .stcell { display: grid; grid-template-columns: 1fr 1fr; }
-      .stcell .mini { max-width: none; width: 100%; padding: 8px; }
+      .stcell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .stcell .mini { max-width: none; width: 100%; min-width: 0; padding: 8px; }
       .acts .btn.sm { padding: 8px 10px; }
 
       .mnav { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #fff; border-top: 1px solid var(--line); padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 8px; box-shadow: 0 -4px 16px rgba(22,27,38,.06); }
@@ -488,6 +502,12 @@
           </div>
           <div class="input-icon search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="search" class="input" placeholder="Search donor ID, name or phone" oninput="renderList()"></div>
           <button class="btn" id="btnRefresh" type="button" onclick="loadData()" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+        <div class="rangebar" id="rangeBar">
+          <button type="button" id="rg-today" onclick="setRange('today')">Today<span class="n" id="nrToday">0</span></button>
+          <button type="button" id="rg-week" onclick="setRange('week')">This week<span class="n" id="nrWeek">0</span></button>
+          <button type="button" id="rg-next" onclick="setRange('next')">Next week<span class="n" id="nrNext">0</span></button>
+          <button type="button" id="rg-all" class="on" onclick="setRange('all')">All upcoming<span class="n" id="nrAll">0</span></button>
         </div>
         <div class="table-wrap">
           <table class="reg">
@@ -909,6 +929,11 @@
     $('stDefSub').textContent = 'missed their appointment';
   }
 
+  let range = 'all';
+  function setRange(r) { range = r; renderList(); }
+  const weekStart = ds => { const d = parseYmd(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+  const shortDate = ds => { const d = parseYmd(ds); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+
   function switchTab(v) {
     tab = v;
     $('tab-upcoming').classList.toggle('on', v === 'upcoming');
@@ -928,23 +953,49 @@
     const up = data.filter(r => r.ymd >= today), hist = data.filter(r => r.ymd < today);
     $('nUpcoming').textContent = up.length; $('nHistory').textContent = hist.length;
 
-    let rows = tab === 'upcoming' ? up : hist;
+    // Week boundaries (weeks run Monday to Sunday)
+    const wk0 = weekStart(today), wk1 = addDays(wk0, 7), wk2 = addDays(wk0, 14);
+    const inRange = {
+      today: r => r.ymd === today,
+      week: r => r.ymd >= today && r.ymd < wk1,
+      next: r => r.ymd >= wk1 && r.ymd < wk2,
+      all: () => true
+    };
+    $('rangeBar').hidden = tab !== 'upcoming';
+    [['today', 'nrToday'], ['week', 'nrWeek'], ['next', 'nrNext'], ['all', 'nrAll']].forEach(([k, id]) => {
+      $(id).textContent = up.filter(inRange[k]).length;
+      $('rg-' + k).classList.toggle('on', range === k);
+    });
+
+    let rows = tab === 'upcoming' ? up.filter(inRange[range]) : hist;
     if (q) rows = rows.filter(r => [r.donor, r.name, r.phone, r.notes, r.action].join(' ').toLowerCase().includes(q));
     rows.sort((a, b) => a.ymd !== b.ymd ? (tab === 'history' ? (a.ymd < b.ymd ? 1 : -1) : (a.ymd < b.ymd ? -1 : 1)) : minutes(a.time) - minutes(b.time));
 
     if (!rows.length) {
       $('regBody').innerHTML = `<tr><td colspan="8"><div class="empty">${q
         ? `<b>No donor matches "${esc(q)}"</b>Check the donor ID or try part of the name.`
-        : (tab === 'upcoming' ? '<b>No upcoming appointments</b>Choose a type, date and slot on the left to book one.' : '<b>No past appointments yet</b>Attended and missed appointments will be listed here.')}</div></td></tr>`;
+        : (tab === 'upcoming' ? (range === 'today' ? '<b>No appointments today</b>Pick "This week" or "All upcoming" to see what is coming.' : (range === 'all' ? '<b>No upcoming appointments</b>Choose a type, date and slot on the left to book one.' : '<b>No appointments in this period</b>Pick "All upcoming" to see the rest.')) : '<b>No past appointments yet</b>Attended and missed appointments will be listed here.')}</div></td></tr>`;
       return;
     }
 
-    let html = '', last = '';
+    let html = '', last = '', lastSec = '';
+    const tomorrow = addDays(today, 1);
     rows.forEach(r => {
+      if (tab === 'upcoming' && range === 'all') {
+        const sec = r.ymd < wk1 ? 'week' : (r.ymd < wk2 ? 'next' : 'later');
+        if (sec !== lastSec) {
+          lastSec = sec;
+          const label = sec === 'week' ? `This week<span>${shortDate(today)} to ${shortDate(addDays(wk1, -1))}</span>`
+            : sec === 'next' ? `Next week<span>${shortDate(wk1)} to ${shortDate(addDays(wk2, -1))}</span>`
+            : `Later<span>from ${shortDate(wk2)}</span>`;
+          html += `<tr class="week"><th colspan="8">${label}</th></tr>`;
+        }
+      }
       if (r.ymd !== last) {
         last = r.ymd;
         const n = rows.filter(x => x.ymd === r.ymd).length;
-        html += `<tr class="group"><th colspan="8">${dateLong(r.ymd)}${r.ymd === today ? '<span class="today">Today</span>' : ''}<span class="n">${n} donor${n > 1 ? 's' : ''}</span></th></tr>`;
+        const rel = r.ymd === today ? '<span class="today">Today</span>' : (r.ymd === tomorrow ? '<span class="soon">Tomorrow</span>' : '');
+        html += `<tr class="group${r.ymd === today ? ' istoday' : ''}"><th colspan="8">${dateLong(r.ymd)}${rel}<span class="n">${n} donor${n > 1 ? 's' : ''}</span></th></tr>`;
       }
       const st = statusOf(r);
       let stCell;
